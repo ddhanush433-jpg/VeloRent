@@ -1,8 +1,11 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const PDFDocument = require('pdfkit');
 
-const INVOICES_DIR = path.join(__dirname, '..', 'invoices');
+const INVOICES_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'metrodrive-invoices')
+  : path.join(__dirname, '..', 'invoices');
 
 const formatCurrency = (amount) => {
   return `Rs. ${Number(amount || 0).toLocaleString('en-IN')}.00`;
