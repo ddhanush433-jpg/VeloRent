@@ -1,67 +1,61 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import Layout from './components/Layout';
-import ProtectedRoute from './components/ProtectedRoute';
-import ScrollToTop from './components/ScrollToTop';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminBookings from './pages/admin/AdminBookings';
-import AdminUsers from './pages/admin/AdminUsers';
-import AdminVehicles from './pages/admin/AdminVehicles';
-import Dashboard from './pages/admin/Dashboard';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import MyBookings from './pages/MyBookings';
-import NotFound from './pages/NotFound';
-import Profile from './pages/Profile';
-import Register from './pages/Register';
-import VehicleDetails from './pages/VehicleDetails';
-import Vehicles from './pages/Vehicles';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
-const App = () => (
-  <>
-    <ScrollToTop />
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Home />} />
-        <Route path="vehicles" element={<Vehicles />} />
-        <Route path="vehicles/:id" element={<VehicleDetails />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
-        <Route
-          path="profile"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="bookings"
-          element={
-            <ProtectedRoute>
-              <MyBookings />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="404" element={<NotFound />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
+import HomePage from './pages/HomePage';
+import VehiclesPage from './pages/VehiclesPage';
+import VehicleDetailsPage from './pages/VehicleDetailsPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import MyBookingsPage from './pages/MyBookingsPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 
-      <Route
-        path="admin"
-        element={
-          <ProtectedRoute adminOnly>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Dashboard />} />
-        <Route path="vehicles" element={<AdminVehicles />} />
-        <Route path="bookings" element={<AdminBookings />} />
-        <Route path="users" element={<AdminUsers />} />
-        <Route path="*" element={<Navigate to="/admin" replace />} />
-      </Route>
-    </Routes>
-  </>
-);
-
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="app-shell">
+          <Navbar />
+          <main className="app-main">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/vehicles" element={<VehiclesPage />} />
+              <Route path="/vehicles/:id" element={<VehicleDetailsPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route
+                path="/my-bookings"
+                element={
+                  <ProtectedRoute>
+                    <MyBookingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

@@ -1,40 +1,76 @@
-import axios from 'axios';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
-const TOKEN_KEY = 'velorent_token';
-const USER_KEY = 'velorent_user';
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  headers: { 'Content-Type': 'application/json' },
-  timeout: 20000,
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const url = error.config?.url || '';
-    const isAuthAttempt = url.includes('/auth/login') || url.includes('/auth/register');
-    if (error.response?.status === 401 && !isAuthAttempt) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-      window.dispatchEvent(new Event('velorent:unauthorized'));
+const buildQueryString = (params = {}) => {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '' && value !== 'all') {
+      searchParams.append(key, value);
     }
-    return Promise.reject(error);
+  });
+  const str = searchParams.toString();
+  return str ? `?${str}` : '';
+};
+
+async function request(endpoint, options = {}) {
+  const token = localStorage.getItem('metrodrive_token');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {}),
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
-);
 
-export const getErrorMessage = (error) =>
-  error?.response?.data?.message ||
-  (error?.code === 'ERR_NETWORK'
-    ? 'Could not reach the server. Make sure the backend is running on port 5000.'
-    : error?.message) ||
-  'Something went wrong. Please try again.';
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+  });
 
-export { TOKEN_KEY, USER_KEY };
-export default api;
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Something went wrong. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+export const api = {
+  // Auth
+  register: (payload) =>
+    request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  login: (payload) =>
+    request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  getMe: () => request('/auth/me'),
+  updateProfile: (payload) =>
+    request('/auth/profile', { method: 'PUT', body: JSON.stringify(payload) }),
+
+  // Vehicles
+  getVehicles: (filters) => request(`/vehicles${buildQueryString(filters)}`),
+  getVehicleById: (id) => request(`/vehicles/${id}`),
+  createVehicle: (payload) =>
+    request('/vehicles', { method: 'POST', body: JSON.stringify(payload) }),
+  updateVehicle: (id, payload) =>
+    request(`/vehicles/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteVehicle: (id) => request(`/vehicles/${id}`, { method: 'DELETE' }),
+
+  // Bookings
+  createBooking: (payload) =>
+    request('/bookings', { method: 'POST', body: JSON.stringify(payload) }),
+  getMyBookings: () => request('/bookings/my'),
+  cancelBooking: (id) => request(`/bookings/${id}/cancel`, { method: 'PATCH' }),
+  getAllBookings: () => request('/bookings'),
+  updateBookingStatus: (id, status) =>
+    request(`/bookings/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+
+  // Admin Users
+  getAllUsers: () => request('/users'),
+  updateUserByAdmin: (id, payload) =>
+    request(`/users/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+};

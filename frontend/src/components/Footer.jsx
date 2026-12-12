@@ -1,83 +1,85 @@
 import { Link } from 'react-router-dom';
-import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import Logo from './Logo';
+import { CarFront, Mail, MapPin, Phone } from 'lucide-react';
+import './Footer.css';
 
-const Footer = () => {
-  const { user, isAdmin } = useAuth();
-  const year = new Date().getFullYear();
-
+export default function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-grid">
-        <div className="footer-brand">
-          <Logo />
-          <p>
-            Premium self-drive cars, bikes and scooters with transparent daily pricing and a
-            fleet that is inspected before every trip.
-          </p>
-          <div className="footer-trust">
-            <span>Verified fleet</span>
-            <span>Transparent pricing</span>
-            <span>24/7 assistance</span>
+    <footer className="footer">
+      <div className="container">
+        <div className="footer-grid">
+          <div>
+            <Link to="/" className="footer-brand">
+              <span className="brand-mark">
+                <CarFront size={18} strokeWidth={2.2} />
+              </span>
+              <span>MetroDrive</span>
+            </Link>
+            <p className="footer-desc">
+              Reliable campus and city mobility across Bengaluru. Transparent daily rates, verified
+              vehicles, and instant date-locked reservations.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="footer-heading">Explore Fleet</h4>
+            <ul className="footer-list">
+              <li>
+                <Link to="/vehicles">All Vehicles</Link>
+              </li>
+              <li>
+                <Link to="/vehicles?category=car">Cars &amp; SUVs</Link>
+              </li>
+              <li>
+                <Link to="/vehicles?category=bike">Motorcycles</Link>
+              </li>
+              <li>
+                <Link to="/vehicles?category=scooter">Scooters &amp; EVs</Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="footer-heading">Account</h4>
+            <ul className="footer-list">
+              <li>
+                <Link to="/my-bookings">My Bookings</Link>
+              </li>
+              <li>
+                <Link to="/profile">User Profile</Link>
+              </li>
+              <li>
+                <Link to="/login">Sign In</Link>
+              </li>
+              <li>
+                <Link to="/register">Register</Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="footer-heading">Pickup Hubs</h4>
+            <div className="footer-list">
+              <div className="footer-contact-item">
+                <MapPin size={15} />
+                <span>Indiranagar, Koramangala &amp; RV Gate</span>
+              </div>
+              <div className="footer-contact-item">
+                <Phone size={15} />
+                <span>+91 80 4123 7890</span>
+              </div>
+              <div className="footer-contact-item">
+                <Mail size={15} />
+                <span>support@metrodrive.com</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="footer-col">
-          <h4>Explore</h4>
-          <Link to="/">Home</Link>
-          <Link to="/vehicles">All vehicles</Link>
-          <Link to="/vehicles?type=car">Cars</Link>
-          <Link to="/vehicles?type=bike">Bikes</Link>
-          <Link to="/vehicles?type=scooter">Scooters</Link>
-        </div>
-
-        <div className="footer-col">
-          <h4>Account</h4>
-          {user ? (
-            <>
-              <Link to="/bookings">My bookings</Link>
-              <Link to="/profile">My profile</Link>
-              {isAdmin ? <Link to="/admin">Admin dashboard</Link> : null}
-            </>
-          ) : (
-            <>
-              <Link to="/login">Sign in</Link>
-              <Link to="/register">Create account</Link>
-            </>
-          )}
-          <Link to="/#how-it-works">How it works</Link>
-          <a href="mailto:support@velorent.in?subject=Rental%20enquiry">Rental enquiries</a>
-        </div>
-
-        <div className="footer-col footer-contact">
-          <h4>Visit or call</h4>
-          <a href="tel:+919845012001">
-            <Phone size={15} /> +91 98450 12001
-          </a>
-          <a href="mailto:support@velorent.in">
-            <Mail size={15} /> support@velorent.in
-          </a>
-          <p>
-            <MapPin size={15} /> 100 Feet Road, Indiranagar
-            <br />
-            Bengaluru, Karnataka 560038
-          </p>
-          <span className="footer-hours">Open daily · 7:00 AM – 10:00 PM</span>
-        </div>
-      </div>
-
-      <div className="container footer-bottom">
-        <p>© {year} VeloRent Mobility. All rights reserved.</p>
-        <div className="footer-bottom-right">
-          <span>Bengaluru, India</span>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            Back to top <ArrowUp size={14} />
-          </button>
+        <div className="footer-bottom">
+          <span>&copy; {new Date().getFullYear()} MetroDrive Rentals. Built for React JS Lab Project.</span>
+          <span>Zero hidden charges &middot; Verified fleet</span>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
