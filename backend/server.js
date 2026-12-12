@@ -19,16 +19,28 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .filter(Boolean);
 
 app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      const normalized = origin.replace(/\/+$/, '');
-      if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    if (!origin) {
+      return callback(null, { origin: true, credentials: true });
+    }
+
+    const normalized = origin.replace(/\/+$/, '');
+    const rawHost = req.headers['x-forwarded-host'] || req.headers.host || '';
+    const host = String(rawHost).split(',')[0].trim();
+    const isSameHost =
+      Boolean(host) &&
+      (normalized === `https://${host}` || normalized === `http://${host}`);
+
+    if (
+      isSameHost ||
+      allowedOrigins.includes('*') ||
+      allowedOrigins.includes(normalized)
+    ) {
+      return callback(null, { origin: true, credentials: true });
+    }
+
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
   })
 );
 app.use(express.json());
